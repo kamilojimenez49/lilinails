@@ -1,4 +1,4 @@
-import {valid,parts} from "./hours"
+import {valid,parts,duration} from "./hours"
 import {env} from 'cloudflare:workers'
 import {extras,total} from "./prices"
 import {whatsappLink} from "./whatsapp"
@@ -36,8 +36,8 @@ return {list,busy:list.flatMap(x=>parts(x.h,x.n).map(t=>x.day+"-"+t))}
 }
 let link:string|undefined
 if(day){
-const n=admin&&svc==="Bloqueo"?0.5:(svc==="Bloqueo"?NaN:Number(menu[svc]))
-if(!(Number.isInteger(n)&&n>0||admin&&svc==="Bloqueo"&&n===0.5)||!/^20\d\d-\d\d-\d\d$/.test(day)||!valid(day,h,n,Date.now())||!name?.trim()||name.length>70||!/^3\d{9}$/.test(phone))return fail("Revisa el horario, tu nombre y celular colombiano")
+const n=admin&&svc==="Bloqueo"?0.5:(svc==="Bloqueo"?NaN:duration(Number(menu[svc]),items))
+if(!(Number.isInteger(n*2)&&n>=1||admin&&svc==="Bloqueo"&&n===0.5)||!/^20\d\d-\d\d-\d\d$/.test(day)||!valid(day,h,n,Date.now())||!name?.trim()||name.length>70||!/^3\d{9}$/.test(phone))return fail("Revisa el horario, tu nombre y celular colombiano")
 if(!Array.isArray(items)||(items.includes("Retiro")&&items.includes("Retiro cliente frecuente"))||new Set(items).size!==items.length||items.some(k=>typeof k!=="string"||!Object.hasOwn(extras,k)))return fail("Revisa los adicionales")
 const data=JSON.stringify({id:crypto.randomUUID(),day,h,name,phone,svc,n,items,amount:total(svc,items)})
 const keys=parts(h,n).map(t=>day+"-"+t)
